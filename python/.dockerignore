@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!gunicorn.conf.py
+!todo_api
+
+**/__pycache__
+**/*.pyc

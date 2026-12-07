@@ -1,0 +1,7 @@
+FROM rockylinux/rockylinux:9
+RUN dnf install -y golang
+WORKDIR /src
+COPY . .
+RUN go build -o todo-api .
+EXPOSE 8080
+ENTRYPOINT ["/src/todo-api"]
