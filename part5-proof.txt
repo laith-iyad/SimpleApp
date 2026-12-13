@@ -1,0 +1,410 @@
+===== 1. It works =====
+
+== http://localhost:8081
+  ok    GET /healthz -> 200
+  ok    health reports the database as up
+  ok    GET / -> 200
+  ok    served by the python implementation
+  ok    POST /api/todos -> 201
+  ok    new todo is not done
+  ok    new todo is marked created_by python
+  ok    GET /api/todos/8 -> 200
+  ok    todo has the title that was sent
+  ok    GET /api/todos -> 200
+  ok    list contains todo 8
+  ok    PUT /api/todos/8 -> 200
+  ok    todo is now done
+  ok    POST /api/todos with a blank title -> 400
+  ok    POST /api/todos with a malformed body -> 400
+  ok    DELETE /api/todos/8 -> 204
+  ok    GET /api/todos/8 after the delete -> 404
+
+== http://localhost:8082
+  ok    GET /healthz -> 200
+  ok    health reports the database as up
+  ok    GET / -> 200
+  ok    served by the java implementation
+  ok    POST /api/todos -> 201
+  ok    new todo is not done
+  ok    new todo is marked created_by java
+  ok    GET /api/todos/9 -> 200
+  ok    todo has the title that was sent
+  ok    GET /api/todos -> 200
+  ok    list contains todo 9
+  ok    PUT /api/todos/9 -> 200
+  ok    todo is now done
+  ok    POST /api/todos with a blank title -> 400
+  ok    POST /api/todos with a malformed body -> 400
+  ok    DELETE /api/todos/9 -> 204
+  ok    GET /api/todos/9 after the delete -> 404
+
+== http://localhost:8083
+  ok    GET /healthz -> 200
+  ok    health reports the database as up
+  ok    GET / -> 200
+  ok    served by the go implementation
+  ok    POST /api/todos -> 201
+  ok    new todo is not done
+  ok    new todo is marked created_by go
+  ok    GET /api/todos/10 -> 200
+  ok    todo has the title that was sent
+  ok    GET /api/todos -> 200
+  ok    list contains todo 10
+  ok    PUT /api/todos/10 -> 200
+  ok    todo is now done
+  ok    POST /api/todos with a blank title -> 400
+  ok    POST /api/todos with a malformed body -> 400
+  ok    DELETE /api/todos/10 -> 204
+  ok    GET /api/todos/10 after the delete -> 404
+
+== shared database
+  ok    create through http://localhost:8081 -> 201
+  ok    read todo 11 through http://localhost:8082 -> 200
+  ok    read todo 11 through http://localhost:8083 -> 200
+  ok    delete todo 11 through http://localhost:8083 -> 204
+  ok    todo 11 is gone when asked through http://localhost:8081 -> 404
+
+All checks passed.
+
+===== 2. Data survives =====
+--- create a todo
+{"id":12,"title":"survive test","done":false,"created_by":"python","created_at":"2026-12-07T09:43:19.068Z","updated_at":"2026-12-07T09:43:19.068Z"}
+
+--- down, then up (volume kept)
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-go-1 Removing 
+ Container simpleapp-go-1 Removed 
+ Container simpleapp-java-1 Stopped 
+ Container simpleapp-java-1 Removing 
+ Container simpleapp-java-1 Removed 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-python-1 Removing 
+ Container simpleapp-python-1 Removed 
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+ Container simpleapp-db-1 Removing 
+ Container simpleapp-db-1 Removed 
+ Network simpleapp_todo-net Removing 
+ Network simpleapp_todo-net Removed 
+ Network simpleapp_todo-net Creating 
+ Network simpleapp_todo-net Created 
+ Container simpleapp-db-1 Creating 
+ Container simpleapp-db-1 Created 
+ Container simpleapp-python-1 Creating 
+ Container simpleapp-go-1 Creating 
+ Container simpleapp-java-1 Creating 
+ Container simpleapp-java-1 Created 
+ Container simpleapp-go-1 Created 
+ Container simpleapp-python-1 Created 
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-python-1 Waiting 
+ Container simpleapp-java-1 Waiting 
+ Container simpleapp-go-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Healthy 
+ Container simpleapp-go-1 Healthy 
+ Container simpleapp-java-1 Healthy 
+[{"id":1,"title":"Read the lab README","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:38:39.081Z","updated_at":"2026-12-07T09:38:39.081Z"},{"id":2,"title":"Write a Dockerfile for each service","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:38:39.081Z","updated_at":"2026-12-07T09:38:39.081Z"},{"id":3,"title":"Bring the stack up with Docker Compose","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:38:39.081Z","updated_at":"2026-12-07T09:38:39.081Z"},{"id":12,"title":"survive test","done":false,"created_by":"python","created_at":"2026-12-07T09:43:19.068Z","updated_at":"2026-12-07T09:43:19.068Z"}]
+
+--- down --volumes, then up (volume deleted)
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-go-1 Removing 
+ Container simpleapp-go-1 Removed 
+ Container simpleapp-java-1 Stopped 
+ Container simpleapp-java-1 Removing 
+ Container simpleapp-java-1 Removed 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-python-1 Removing 
+ Container simpleapp-python-1 Removed 
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+ Container simpleapp-db-1 Removing 
+ Container simpleapp-db-1 Removed 
+ Volume simpleapp_db-data Removing 
+ Network simpleapp_todo-net Removing 
+ Volume simpleapp_db-data Removed 
+ Network simpleapp_todo-net Removed 
+ Network simpleapp_todo-net Creating 
+ Volume simpleapp_db-data Creating 
+ Volume simpleapp_db-data Created 
+ Network simpleapp_todo-net Created 
+ Container simpleapp-db-1 Creating 
+ Container simpleapp-db-1 Created 
+ Container simpleapp-python-1 Creating 
+ Container simpleapp-go-1 Creating 
+ Container simpleapp-java-1 Creating 
+ Container simpleapp-go-1 Created 
+ Container simpleapp-java-1 Created 
+ Container simpleapp-python-1 Created 
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+ Container simpleapp-java-1 Waiting 
+ Container simpleapp-go-1 Waiting 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-python-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Healthy 
+ Container simpleapp-go-1 Healthy 
+ Container simpleapp-java-1 Healthy 
+[{"id":1,"title":"Read the lab README","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:43:36.844Z","updated_at":"2026-12-07T09:43:36.844Z"},{"id":2,"title":"Write a Dockerfile for each service","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:43:36.844Z","updated_at":"2026-12-07T09:43:36.844Z"},{"id":3,"title":"Bring the stack up with Docker Compose","done":false,"created_by":"init.sql","created_at":"2026-12-07T09:43:36.844Z","updated_at":"2026-12-07T09:43:36.844Z"}]
+
+
+===== 3a. Start order WITH service_healthy =====
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-go-1 Removing 
+ Container simpleapp-go-1 Removed 
+ Container simpleapp-java-1 Stopped 
+ Container simpleapp-java-1 Removing 
+ Container simpleapp-java-1 Removed 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-python-1 Removing 
+ Container simpleapp-python-1 Removed 
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+ Container simpleapp-db-1 Removing 
+ Container simpleapp-db-1 Removed 
+ Network simpleapp_todo-net Removing 
+ Network simpleapp_todo-net Removed 
+ Network simpleapp_todo-net Creating 
+ Network simpleapp_todo-net Created 
+ Container simpleapp-db-1 Creating 
+ Container simpleapp-db-1 Created 
+ Container simpleapp-python-1 Creating 
+ Container simpleapp-go-1 Creating 
+ Container simpleapp-java-1 Creating 
+ Container simpleapp-java-1 Created 
+ Container simpleapp-go-1 Created 
+ Container simpleapp-python-1 Created 
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-python-1 Waiting 
+ Container simpleapp-java-1 Waiting 
+ Container simpleapp-go-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Healthy 
+ Container simpleapp-go-1 Healthy 
+ Container simpleapp-java-1 Healthy 
+/simpleapp-db-1 started at 2026-12-07T09:43:50.811029734Z
+/simpleapp-go-1 started at 2026-12-07T09:43:57.449912096Z
+/simpleapp-java-1 started at 2026-12-07T09:43:56.817455607Z
+/simpleapp-python-1 started at 2026-12-07T09:43:56.548809911Z
+db first health checks: 2026-12-07 11:43:56.023254062 +0200 EET exit=0 | 2026-12-07 11:44:01.130348921 +0200 EET exit=0 | 
+
+===== 3b. Start order WITHOUT the health condition (temporary override) =====
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-go-1 Removing 
+ Container simpleapp-go-1 Removed 
+ Container simpleapp-java-1 Stopped 
+ Container simpleapp-java-1 Removing 
+ Container simpleapp-java-1 Removed 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-python-1 Removing 
+ Container simpleapp-python-1 Removed 
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+ Container simpleapp-db-1 Removing 
+ Container simpleapp-db-1 Removed 
+ Volume simpleapp_db-data Removing 
+ Network simpleapp_todo-net Removing 
+ Volume simpleapp_db-data Removed 
+ Network simpleapp_todo-net Removed 
+ Network simpleapp_todo-net Creating 
+ Volume simpleapp_db-data Creating 
+ Volume simpleapp_db-data Created 
+ Network simpleapp_todo-net Created 
+ Container simpleapp-db-1 Creating 
+ Container simpleapp-db-1 Created 
+ Container simpleapp-python-1 Creating 
+ Container simpleapp-go-1 Creating 
+ Container simpleapp-java-1 Creating 
+ Container simpleapp-java-1 Created 
+ Container simpleapp-go-1 Created 
+ Container simpleapp-python-1 Created 
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+NAME                 IMAGE                   COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+simpleapp-db-1       postgres:17             "docker-entrypoint.s…"   db        22 seconds ago   Up 22 seconds (healthy)   5432/tcp
+simpleapp-go-1       todo-app-go:1.0.0       "/usr/local/bin/todo…"   go        22 seconds ago   Up 19 seconds (healthy)   0.0.0.0:8083->8080/tcp, [::]:8083->8080/tcp
+simpleapp-java-1     todo-app-java:1.0.0     "java -jar /app/todo…"   java      22 seconds ago   Up 19 seconds (healthy)   0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp
+simpleapp-python-1   todo-app-python:1.0.0   "/opt/venv/bin/gunic…"   python    22 seconds ago   Up 19 seconds (healthy)   0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+go-1  | fatal: cannot connect to database at db:5432: dial tcp 172.19.0.2:5432: connect: connection refused
+python-1  | fatal: cannot connect to database at db:5432: connection failed: connection to server at "172.19.0.2", port 5432 failed: Connection refused
+python-1  | [2026-12-07 09:44:09 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+java-1    | fatal: cannot connect to database at db:5432: Connection to db:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections. (java.net.ConnectException: Connection refused)
+--- back to the normal file (service_healthy)
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-go-1 Removing 
+ Container simpleapp-go-1 Removed 
+ Container simpleapp-java-1 Stopped 
+ Container simpleapp-java-1 Removing 
+ Container simpleapp-java-1 Removed 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-python-1 Removing 
+ Container simpleapp-python-1 Removed 
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+ Container simpleapp-db-1 Removing 
+ Container simpleapp-db-1 Removed 
+ Network simpleapp_todo-net Removing 
+ Network simpleapp_todo-net Removed 
+ Network simpleapp_todo-net Creating 
+ Network simpleapp_todo-net Created 
+ Container simpleapp-db-1 Creating 
+ Container simpleapp-db-1 Created 
+ Container simpleapp-python-1 Creating 
+ Container simpleapp-go-1 Creating 
+ Container simpleapp-java-1 Creating 
+ Container simpleapp-python-1 Created 
+ Container simpleapp-java-1 Created 
+ Container simpleapp-go-1 Created 
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-python-1 Waiting 
+ Container simpleapp-java-1 Waiting 
+ Container simpleapp-go-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-go-1 Healthy 
+ Container simpleapp-python-1 Healthy 
+ Container simpleapp-java-1 Healthy 
+
+===== 4. Failure and recovery =====
+ Container simpleapp-db-1 Stopping 
+ Container simpleapp-db-1 Stopped 
+NAME                 IMAGE                   COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+simpleapp-go-1       todo-app-go:1.0.0       "/usr/local/bin/todo…"   go        58 seconds ago   Up 51 seconds (unhealthy)   0.0.0.0:8083->8080/tcp, [::]:8083->8080/tcp
+simpleapp-java-1     todo-app-java:1.0.0     "java -jar /app/todo…"   java      58 seconds ago   Up 52 seconds (unhealthy)   0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp
+simpleapp-python-1   todo-app-python:1.0.0   "/opt/venv/bin/gunic…"   python    58 seconds ago   Up 52 seconds (unhealthy)   0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+healthz while db is down: 503
+ Container simpleapp-db-1 Starting 
+ Container simpleapp-db-1 Started 
+NAME                 IMAGE                   COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+simpleapp-db-1       postgres:17             "docker-entrypoint.s…"   db        About a minute ago   Up 45 seconds (healthy)       5432/tcp
+simpleapp-go-1       todo-app-go:1.0.0       "/usr/local/bin/todo…"   go        About a minute ago   Up About a minute (healthy)   0.0.0.0:8083->8080/tcp, [::]:8083->8080/tcp
+simpleapp-java-1     todo-app-java:1.0.0     "java -jar /app/todo…"   java      About a minute ago   Up About a minute (healthy)   0.0.0.0:8082->8080/tcp, [::]:8082->8080/tcp
+simpleapp-python-1   todo-app-python:1.0.0   "/opt/venv/bin/gunic…"   python    About a minute ago   Up About a minute (healthy)   0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+healthz after db is back: 200
+
+===== 5. Fast stop =====
+ Container simpleapp-java-1 Stopping 
+ Container simpleapp-go-1 Stopping 
+ Container simpleapp-python-1 Stopping 
+ Container simpleapp-go-1 Stopped 
+ Container simpleapp-python-1 Stopped 
+ Container simpleapp-java-1 Stopped 
+
+real	0m2.312s
+user	0m0.065s
+sys	0m0.030s
+ Container simpleapp-db-1 Running 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Starting 
+ Container simpleapp-java-1 Starting 
+ Container simpleapp-go-1 Starting 
+ Container simpleapp-python-1 Started 
+ Container simpleapp-java-1 Started 
+ Container simpleapp-go-1 Started 
+ Container simpleapp-java-1 Waiting 
+ Container simpleapp-go-1 Waiting 
+ Container simpleapp-db-1 Waiting 
+ Container simpleapp-python-1 Waiting 
+ Container simpleapp-db-1 Healthy 
+ Container simpleapp-python-1 Healthy 
+ Container simpleapp-go-1 Healthy 
+ Container simpleapp-java-1 Healthy 
+
+===== 6. Not root =====
+python: uid=2026(appuser) gid=2026(appuser) groups=2026(appuser)
+java: uid=2026(appuser) gid=2026(appuser) groups=2026(appuser)
+go: uid=2026(appuser) gid=2026(appuser) groups=2026(appuser)
+
+===== 7. Limits =====
+CONTAINER ID   NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4dcde634879   simpleapp-java-1     0.19%     55.22MiB / 512MiB     10.79%    4.99kB / 2.7kB    0B / 131kB       19
+58856555dfc3   simpleapp-python-1   0.03%     41.33MiB / 256MiB     16.14%    4.8kB / 1.98kB    2.56MB / 0B      3
+3e5a22440568   simpleapp-go-1       0.00%     8.895MiB / 128MiB     6.95%     3.46kB / 1.12kB   8.22MB / 0B      7
+dfaba1fc7889   simpleapp-db-1       0.03%     21.47MiB / 3.538GiB   0.59%     19.8kB / 20.4kB   0B / 935kB       7
+0325bedaf609   db                   0.00%     46.61MiB / 3.538GiB   1.29%     295kB / 357kB     93.5MB / 109MB   6
+
+===== 8. Logs (request lines) =====
+python-1  | [2026-12-07 09:44:36 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+python-1  | [2026-12-07 09:44:36 +0000] [1] [INFO] Using worker: sync
+python-1  | [2026-12-07 09:44:36 +0000] [7] [INFO] Booting worker with pid: 7
+python-1  | [2026-12-07 09:44:36 +0000] [8] [INFO] Booting worker with pid: 8
+python-1  | [2026-12-07 09:46:13 +0000] [1] [INFO] Handling signal: term
+python-1  | [2026-12-07 09:46:13 +0000] [7] [INFO] Worker exiting (pid: 7)
+python-1  | [2026-12-07 09:46:13 +0000] [8] [INFO] Worker exiting (pid: 8)
+python-1  | [2026-12-07 09:46:14 +0000] [1] [INFO] Shutting down: Master
+python-1  | 2026-12-07T09:46:17Z INFO todo-api (python) version 1.0.0 ready, database db:5432/todos
+python-1  | [2026-12-07 09:46:17 +0000] [1] [INFO] Starting gunicorn 27.0.1
+python-1  | [2026-12-07 09:46:17 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+python-1  | [2026-12-07 09:46:17 +0000] [1] [INFO] Using worker: sync
+python-1  | [2026-12-07 09:46:17 +0000] [8] [INFO] Booting worker with pid: 8
+python-1  | [2026-12-07 09:46:17 +0000] [9] [INFO] Booting worker with pid: 9
+python-1  | 2026-12-07T09:46:25Z INFO GET /api/todos 200 13.2ms
+
+===== 9. Inside the network =====
+network: simpleapp_todo-net
+simpleapp-go-1 172.19.0.5/16
+simpleapp-python-1 172.19.0.3/16
+simpleapp-db-1 172.19.0.2/16
+simpleapp-java-1 172.19.0.4/16
+
+:0

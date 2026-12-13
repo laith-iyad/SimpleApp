@@ -1,27 +1,20 @@
 # syntax=docker/dockerfile:1
-FROM rockylinux/rockylinux:9.6 AS build
-RUN dnf install -y --nodocs --setopt=install_weak_deps=False python3.12 python3.12-pip \
- && dnf clean all \
- && rm -rf /var/cache/dnf
-RUN python3.12 -m venv /opt/venv
-WORKDIR /src
-COPY requirements.txt .
-RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+FROM rockylinux/rockylinux:9.6 AS base
+RUN dnf install -y python3.12 && dnf clean all
 
-FROM rockylinux/rockylinux:9.6-minimal
-RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 python3.12 \
- && microdnf clean all \
- && echo "appuser:x:2026:2026::/nonexistent:/sbin/nologin" >> /etc/passwd \
- && echo "appuser:x:2026:" >> /etc/group
-COPY --from=build /opt/venv /opt/venv
+FROM base AS builder
+RUN python3.12 -m venv /opt/venv
+COPY requirements.txt ./
+RUN /opt/venv/bin/pip install -r requirements.txt
+
+FROM base AS app
+RUN useradd --uid 2026 --no-create-home --shell /sbin/nologin appuser
+COPY --from=builder /opt/venv /opt/venv
 WORKDIR /app
-COPY gunicorn.conf.py .
-COPY todo_api/ ./todo_api/
-ARG APP_VERSION=dev
-LABEL org.opencontainers.image.version=$APP_VERSION
-ENV APP_VERSION=$APP_VERSION
+COPY gunicorn.conf.py ./
+COPY todo_api ./todo_api
+ENV PATH=/opt/venv/bin:$PATH
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
-  CMD ["/opt/venv/bin/python", "-m", "todo_api.healthcheck"]
+HEALTHCHECK CMD ["python", "-m", "todo_api.healthcheck"]
 USER 2026
-ENTRYPOINT ["/opt/venv/bin/gunicorn", "--config", "gunicorn.conf.py"]
+ENTRYPOINT ["gunicorn", "--config", "gunicorn.conf.py"]
